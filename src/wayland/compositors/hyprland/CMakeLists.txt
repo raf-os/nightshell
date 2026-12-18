@@ -45,3 +45,5 @@ target_link_libraries(
     ns_wl_hyprland_toplevel_mapping
   PUBLIC ns_wayland_common
 )
+
+target_link_libraries(nightshell PRIVATE ns_wl_hyprland ns_wl_hyprlandplugin)

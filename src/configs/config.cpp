@@ -1,33 +1,31 @@
 #include "config.h"
 
+#include <QDir>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QJsonValue>
+#include <QVariant>
 #include <QtCore>
-#include <QtGui/qcolor.h>
-#include <qbuffer.h>
-#include <qcborcommon.h>
-#include <qcontainerfwd.h>
-#include <qdebug.h>
-#include <qdir.h>
-#include <qfileinfo.h>
-#include <qfilesystemwatcher.h>
-#include <qjsonarray.h>
-#include <qjsondocument.h>
-#include <qjsonobject.h>
-#include <qjsonparseerror.h>
-#include <qjsonvalue.h>
-#include <qloggingcategory.h>
-#include <qobject.h>
-#include <qtimer.h>
-#include <qvariant.h>
+#include <QtGui/QColor>
 
-#include "helpermacros.h"
+#include "ns_configs_debug.h"
 #include "paths.h"
 
-#define CONFIG_FILE_NAME "/configs.json"
+static constexpr const char *CONFIG_FILE_NAME = "/configs.json";
 
 namespace ns::configs {
-Q_LOGGING_CATEGORY(logNSConfigs, "ns.configs")
+static Config *INSTANCE = nullptr;
 
 Config::Config(QObject *parent) : QObject(parent) {
+  if (INSTANCE) {
+    qCWarning(NS_LOG_CONFIGS)
+        << "Creating Config object while one already exists!";
+  }
+  INSTANCE = this;
+
 #define X(Type, Name) m_propertyTable.insert(#Name, &m_##Name);
 #include "generated/gen_types.def"
 #undef X
@@ -40,15 +38,27 @@ Config::Config(QObject *parent) : QObject(parent) {
   });
 
   QObject::connect(&m_fileWatcher, &QFileSystemWatcher::fileChanged, this,
-      &Config::onConfigFileChanged);
+                   &Config::onConfigFileChanged);
 
   onConfigFileChanged();
 }
 
-AUTO_MEYERS_SINGLETON_QML_IMPL(Config)
+Config *Config::instance() {
+  if (!INSTANCE) {
+    INSTANCE = new Config();
+  }
+  return INSTANCE;
+}
+
+Config *Config::create(QQmlEngine *engine, QJSEngine * /*unused*/) {
+  auto inst = instance();
+  if (engine) engine->setObjectOwnership(inst, QQmlEngine::CppOwnership);
+  return inst;
+}
 
 #define X(Type, Name)                                                          \
   Type *Config::Name() { return &m_##Name; }
+
 #include "generated/gen_types.def"
 #undef X
 
@@ -60,22 +70,22 @@ void Config::saveConfigs() {
 }
 
 bool Config::saveToFile() {
-  auto path = QFileInfo(
-      utils::Paths::instance()->bindableConfig().value() + CONFIG_FILE_NAME);
+  auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
+                        CONFIG_FILE_NAME);
   return this->saveToFile(path.canonicalFilePath());
 }
 
 bool Config::saveToFile(const QString &path) {
   QJsonObject jbuff;
   for (auto it = m_propertyTable.cbegin(); it != m_propertyTable.cend(); ++it) {
-    jbuff[it.key()] = serializeToJson(it.value());
+    jbuff.insert(it.key(), serializeToJson(it.value()));
   }
 
   QJsonDocument jDoc(jbuff);
 
   QSaveFile file(path);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    qCWarning(logNSConfigs) << "Error opening config file for saving.";
+    qCWarning(NS_LOG_CONFIGS) << "Error opening config file for saving.";
     return false;
   }
 
@@ -83,7 +93,7 @@ bool Config::saveToFile(const QString &path) {
   out << jDoc.toJson(QJsonDocument::Indented);
 
   if (!file.commit()) {
-    qCWarning(logNSConfigs) << "Failed commiting config save operation";
+    qCWarning(NS_LOG_CONFIGS) << "Failed commiting config save operation";
     return false;
   }
 
@@ -93,8 +103,9 @@ bool Config::saveToFile(const QString &path) {
 }
 
 bool Config::readFromFile() {
-  auto path = QFileInfo(
-      utils::Paths::instance()->bindableConfig().value() + CONFIG_FILE_NAME);
+  auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
+                        CONFIG_FILE_NAME);
+  if (!path.exists()) return false;
   return this->readFromFile(path.canonicalFilePath());
 }
 
@@ -102,12 +113,13 @@ bool Config::readFromFile(const QString &path) {
   QFile file(path);
 
   if (!file.exists()) {
-    qCWarning(logNSConfigs) << "Config file" << path << "does not exist.";
+    qCWarning(NS_LOG_CONFIGS) << "Config file" << path << "does not exist.";
     return false;
   }
 
   if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    qCWarning(logNSConfigs) << "Unable to open file" << path << "for reading.";
+    qCWarning(NS_LOG_CONFIGS)
+        << "Unable to open file" << path << "for reading.";
     return false;
   }
 
@@ -117,13 +129,13 @@ bool Config::readFromFile(const QString &path) {
   auto            jDoc = QJsonDocument::fromJson(data, &error);
 
   if (error.error != QJsonParseError::NoError) {
-    qCWarning(logNSConfigs)
+    qCWarning(NS_LOG_CONFIGS)
         << "Failed parsing config json file:" << error.errorString();
     return false;
   }
 
   if (!jDoc.isObject()) {
-    qCWarning(logNSConfigs)
+    qCWarning(NS_LOG_CONFIGS)
         << "Error parsing json file - file is misconfigured.";
     return false;
   }
@@ -131,9 +143,9 @@ bool Config::readFromFile(const QString &path) {
   auto jRootObject = jDoc.object();
 
   for (auto it = m_propertyTable.cbegin(); it != m_propertyTable.cend(); ++it) {
-    const auto propName = it.key();
-    auto       obj      = it.value();
-    auto       jIt      = jRootObject.value(propName);
+    const auto &propName = it.key();
+    auto        obj      = it.value();
+    auto        jIt      = jRootObject.value(propName);
     if (jIt.isObject()) {
       serializeFromJson(obj, jIt.toObject());
     } else {
@@ -156,10 +168,10 @@ void Config::serializeFromJson(QObject *target, const QJsonObject &payload) {
     QJsonValue val      = payload.value(propName);
 
     if (metaType.flags().testFlag(QMetaType::PointerToQObject)) {
-      QObject *child = qvariant_cast<QObject *>(metaProp.read(target));
+      auto *child = qvariant_cast<QObject *>(metaProp.read(target));
       if (child) {
-        serializeFromJson(
-            child, val.isObject() ? val.toObject() : QJsonObject());
+        serializeFromJson(child,
+                          val.isObject() ? val.toObject() : QJsonObject());
         continue;
       }
     }
@@ -171,7 +183,7 @@ void Config::serializeFromJson(QObject *target, const QJsonObject &payload) {
 
     if (val.isArray()) {
       QVariantList list;
-      for (const QJsonValue &item : val.toArray()) {
+      for (const auto &item : val.toArray()) {
         if (item.isString() &&
             metaProp.userType() == qMetaTypeId<QList<QColor>>())
         {
@@ -207,7 +219,7 @@ QJsonObject Config::serializeToJson(QObject *target) {
     if (metaType.flags().testFlag(QMetaType::PointerToQObject)) {
       auto child = qvariant_cast<QObject *>(value);
       if (child) {
-        jbuff[propName] = serializeToJson(child);
+        jbuff.insert(propName, serializeToJson(child));
       }
     } else if (!value.canConvert<QString>() && value.canConvert<QVariantList>())
     {
@@ -215,9 +227,9 @@ QJsonObject Config::serializeToJson(QObject *target) {
       for (const QVariant &item : value.toList()) {
         array.append(QJsonValue::fromVariant(item));
       }
-      jbuff[propName] = array;
+      jbuff.insert(propName, array);
     } else {
-      jbuff[propName] = QJsonValue::fromVariant(value);
+      jbuff.insert(propName, QJsonValue::fromVariant(value));
     }
   }
 

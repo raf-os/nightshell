@@ -10,7 +10,12 @@
 #include "buildinfo.h"
 
 namespace ns::utils {
-Paths::Paths(QObject *parent) : QObject(parent) { setupDefaultPaths(); }
+static Paths *INSTANCE = nullptr;
+
+Paths::Paths(QObject *parent) : QObject(parent) {
+  INSTANCE = this;
+  setupDefaultPaths();
+}
 
 void Paths::setupDefaultPaths() {
   {
@@ -42,16 +47,7 @@ void Paths::ensurePathsExist() {
   ensurePath(b_state.value());
 }
 
-Paths *Paths::instance() {
-  static Paths *s_instance = new Paths();
-  return s_instance;
-}
-
-Paths *Paths::create(QQmlEngine *qmlEngine, QJSEngine * /*unused*/) {
-  auto inst = instance();
-  if (qmlEngine) qmlEngine->setObjectOwnership(inst, QJSEngine::CppOwnership);
-  return inst;
-}
+Paths *Paths::instance() { return INSTANCE; }
 
 QString Paths::home() const { return m_home; }
 
@@ -64,6 +60,4 @@ QBindable<QString> Paths::bindableState() const { return &b_state; }
 QBindable<QString> Paths::bindableData() const { return &b_data; }
 
 QBindable<QString> Paths::bindableHyprConfig() const { return &b_hyprConfig; }
-
-// QBindable<QString> Paths::bindableIconPath() const { return &b_iconPath; }
 } // namespace ns::utils

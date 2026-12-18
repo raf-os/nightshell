@@ -2,12 +2,11 @@
 
 #include "serializableobject.h"
 
-#include <qobject.h>
-#include <qqmlintegration.h>
-#include <qtmetamacros.h>
-#include <qproperty.h>
-#include <qtypes.h>
-#include <qstring.h>
+#include <QObject>
+#include <QtQmlIntegration>
+#include <QProperty>
+#include <QtTypes>
+#include <QString>
 
 namespace ns::configs {
 class EnabledModules : public utils::SerializableObject {

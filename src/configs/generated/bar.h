@@ -2,10 +2,9 @@
 
 #include "serializableobject.h"
 
-#include <qobject.h>
-#include <qqmlintegration.h>
-#include <qtmetamacros.h>
-#include <qproperty.h>
+#include <QObject>
+#include <QtQmlIntegration>
+#include <QProperty>
 
 namespace ns::configs {
 class BarConfig : public utils::SerializableObject {

@@ -10,11 +10,11 @@ set_target_properties(
   nightshell_configs
   PROPERTIES POSITION_INDEPENDENT_CODE ON
 )
-target_compile_definitions(nightshell_configs PRIVATE NS_CONFIGS_SHARED_LIB)
 
 target_include_directories(
   nightshell_configs
   PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+  PRIVATE ${CMAKE_CURRENT_BINARY_DIR}
 )
 
 set_source_files_properties(
@@ -26,6 +26,20 @@ set_source_files_properties(
 set_source_files_properties(
   "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
   PROPERTIES QT_RESOURCE_ALIAS fonts/Oxanium.ttf
+)
+
+qt_generate_export_macros(
+  nightshell_configs
+  HEADER "ns_configs_export.h"
+  NAME "NS_CONFIGS"
+)
+
+qt_declare_logging_category(
+  nightshell_configs
+  IDENTIFIER "ns::configs::NS_LOG_CONFIGS"
+  HEADER "ns_configs_debug.h"
+  CATEGORY_NAME "ns.configs"
+  DEFAULT_SEVERITY Debug
 )
 
 qt6_add_qml_module(

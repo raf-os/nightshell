@@ -2,11 +2,10 @@
 
 #include "serializableobject.h"
 
-#include <qobject.h>
-#include <qqmlintegration.h>
-#include <qtmetamacros.h>
-#include <qproperty.h>
-#include <qstring.h>
+#include <QObject>
+#include <QtQmlIntegration>
+#include <QProperty>
+#include <QString>
 
 namespace ns::configs {
 class FontFamily : public utils::SerializableObject {

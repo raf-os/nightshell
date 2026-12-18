@@ -53,8 +53,6 @@ target_link_libraries(
     ns_wayland
     ns_shell_root
     ns_shell_rootplugin
-    ns_wl_hyprland
-    ns_wl_hyprlandplugin
     ns_build_info
     ns_icon_provider
     ns_dbus_imageprovider

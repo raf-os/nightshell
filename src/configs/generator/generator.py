@@ -72,10 +72,9 @@ class DocumentMeta(BaseModel):
   _root: ClassMeta = PrivateAttr()
   _name: str = PrivateAttr()
   includes: list[str] = [
-    "qobject.h",
-    "qqmlintegration.h",
-    "qtmetamacros.h",
-    "qproperty.h",
+    "QObject",
+    "QtQmlIntegration",
+    "QProperty",
   ]
   headerDefs: list[str] = []
   bodyDefs: list[str] = []
@@ -128,15 +127,15 @@ class DocumentMeta(BaseModel):
     header: str | None
     match type:
       case "QString":
-        header = "qstring.h"
+        header = "QString"
       case "QColor":
-        header = "qcolor.h"
+        header = "QtGui/QColor"
       case "QList":
-        header = "qlist.h"
+        header = "QList"
       case "qreal":
-        header = "qtypes.h"
+        header = "QtTypes"
       case "QVariantMap":
-        header = "qcontainerfwd.h"
+        header = "QVariant"
       case _:
         header = None
 
@@ -477,10 +476,10 @@ def main():
       if not args.noclang:
         print(f"Runing clang++...")
         this_dir = Path(__file__)
-        utils_dir = this_dir.parent.parent.parent / "utils"
 
-        root_dir = this_dir.parent.parent.parent.parent.parent.parent
-        utils_build_dir = root_dir / "build" / "plugin" / "src" / "NightShell" / "utils"
+        root_dir = this_dir.parent.parent.parent.parent
+        # utils_build_dir = root_dir / "build" / "plugin" / "src" / "NightShell" / "utils"
+        utils_dir = root_dir / "src" / "utils"
 
         result = subprocess.run(
           [
@@ -492,7 +491,7 @@ def main():
             "-I/usr/include/qt6/QtQml",
             "-I/usr/include/qt6/QtQmlIntegration",
             f"-I{utils_dir.absolute()}/",
-            f"-I{utils_build_dir.absolute()}/",
+            # f"-I{utils_build_dir.absolute()}/",
             f"{(_GENERATED_LOCATION / f'{fileName}.cpp').absolute()}",
           ]
         )
@@ -540,20 +539,13 @@ def main():
     "\nset_target_properties(nightshell_configs_generated PROPERTIES",
     "\tPOSITION_INDEPENDENT_CODE ON)",
     "\ntarget_link_libraries(nightshell_configs_generated PRIVATE",
-    toIndentedBlock(
-      ["Qt6::Core", "Qt6::Qml", "Qt6::Gui", "Qt6::Quick", "nightshell_utils"], 1
-    ),
+    toIndentedBlock(["Qt6::Core", "Qt6::Qml", "Qt6::Gui", "Qt6::Quick", "ns_utils"], 1),
     ")",
     "\nqt6_add_qml_module(",
     "\tnightshell_configs_generated",
-    '\tURI "${ORG_URI_PREFIX}.Configs.Generated"',
+    '\tURI "ns.plugins.Configs.Generated"',
     "\tVERSION 0.1",
     ")",
-    "\ninstall_qml_module(nightshell_configs_generated)",
-    # "\nset(GENERATED_SOURCES",
-    # toIndentedBlock([f"generated/{s}.h" for s in genSources], 1),
-    # "\tPARENT_SCOPE",
-    # ")",
   ]
 
   isChanged = writeIfChanged(

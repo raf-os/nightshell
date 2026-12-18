@@ -17,9 +17,8 @@
 #include "ns_dbus_debug.h"
 
 namespace ns::dbus {
-DBusBindableGroup::DBusBindableGroup(QObject *parent) : QObject(parent) {
-  m_parent = parent;
-}
+DBusBindableGroup::DBusBindableGroup(QObject *parent)
+    : QObject(parent), m_parent(parent) {}
 
 void DBusBindableGroup::write(DBusBindablePropertyBase *prop) {
   if (!prop || !m_interface) return;
@@ -34,9 +33,10 @@ void DBusBindableGroup::write(DBusBindablePropertyBase *prop) {
     delete prop->writeWatcher.get();
   }
 
-  auto  pending      = m_propertiesInterface->Set(m_interface->interface(),
-      prop->propertyNameStr(), QDBusVariant(prop->toVariant()));
-  auto *call         = new QDBusPendingCallWatcher(pending, this);
+  auto  pending = m_propertiesInterface->Set(m_interface->interface(),
+                                             prop->propertyNameStr(),
+                                             QDBusVariant(prop->toVariant()));
+  auto *call    = new QDBusPendingCallWatcher(pending, this);
   prop->writeWatcher = call;
 
   auto cb = [prop](QDBusPendingCallWatcher *watcher) {
@@ -60,8 +60,8 @@ void DBusBindableGroup::read(DBusBindablePropertyBase *prop) {
     delete prop->readWatcher.get();
   }
 
-  auto pending = m_propertiesInterface->Get(
-      m_interface->interface(), prop->propertyNameStr());
+  auto  pending     = m_propertiesInterface->Get(m_interface->interface(),
+                                                 prop->propertyNameStr());
   auto *call        = new QDBusPendingCallWatcher(pending, this);
   prop->readWatcher = call;
 
@@ -101,7 +101,7 @@ void DBusBindableGroup::getAll() {
   auto *call    = new QDBusPendingCallWatcher(pending, this);
 
   QObject::connect(call, &QDBusPendingCallWatcher::finished, this,
-      &DBusBindableGroup::onGetAllFinished);
+                   &DBusBindableGroup::onGetAllFinished);
 }
 
 void DBusBindableGroup::onGetAllFinished(QDBusPendingCallWatcher *watcher) {
@@ -149,16 +149,16 @@ void DBusBindableGroup::setInterface(QDBusAbstractInterface *interface) {
         interface->service(), interface->path(), interface->connection(), this);
 
     QObject::connect(m_interface, &QObject::destroyed, this,
-        &DBusBindableGroup::onInterfaceDestroyed);
+                     &DBusBindableGroup::onInterfaceDestroyed);
 
     QObject::connect(m_propertiesInterface,
-        &DBusIntrospectionProperties::PropertiesChanged, this,
-        &DBusBindableGroup::onPropertiesChanged);
+                     &DBusIntrospectionProperties::PropertiesChanged, this,
+                     &DBusBindableGroup::onPropertiesChanged);
   }
 }
 
-void DBusBindableGroup::onPropertiesChanged(const QString &interface,
-    const QVariantMap                                     &changedProperties,
+void DBusBindableGroup::onPropertiesChanged(
+    const QString &interface, const QVariantMap &changedProperties,
     const QStringList &invalidatedProperties) {
   if (interface != m_interface->interface()) return;
 

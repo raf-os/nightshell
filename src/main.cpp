@@ -1,5 +1,5 @@
 #include <array>
-#include <csignal>
+// #include <csignal>
 #include <type_traits>
 #include <utility>
 
@@ -18,10 +18,10 @@
 #include "crash_handler.h"
 #include "dbusimage.h"
 #include "gamemode.h"
-#include "hyprland.h"
 #include "icon_provider.h"
 #include "instance_info.h"
 #include "keyboard_layout_serializer.h"
+#include "paths.h"
 #include "shell_global.h"
 #include "statusnotifierhost.h"
 #include "statusnotifierwatcher.h"
@@ -29,6 +29,10 @@
 #include "systemtime.h"
 #include "toplevel_manager.h"
 #include "workspace_manager.h"
+
+#ifdef ENABLE_HYPRLAND_SUPPORT
+#include "hyprland.h"
+#endif
 
 namespace {
 constexpr std::array<char, 63> digits63{
@@ -103,7 +107,13 @@ int main(int argc, char *argv[]) {
   ns::wayland::CompositorData compositorData{
       ns::wayland::CompositorSupport::Hyprland};
 
+  ns::utils::Paths pathsSingleton{};
+  engine.setExternalSingletonInstance("ns.plugins.Utils", "Paths",
+                                      &pathsSingleton);
+
   ns::utils::SystemInfo systemInfoSingleton{};
+  engine.setExternalSingletonInstance("ns.plugins.Utils", "SystemInfo",
+                                      &systemInfoSingleton);
 
   ns::wayland::workspaces::WorkspaceManager workspaceManager{
       &compositorData, &app};
@@ -121,39 +131,34 @@ int main(int argc, char *argv[]) {
       &app,
       nullptr
   };
+  engine.setExternalSingletonInstance("ns.plugins.Core", "ShellGlobal",
+                                      &shellGlobalSingleton);
 
   ns::utils::KeyboardLayoutXMLSerializer keyboardLayoutXMLSerializer{
       nullptr, &app};
 
   ns::services::Gamemode gamemodeService{&app};
+  engine.setExternalSingletonInstance("ns.plugins.Services", "Gamemode",
+                                      &gamemodeService);
 
   ns::utils::SystemTime systemTimeService{&app};
+  engine.setExternalSingletonInstance("ns.plugins.Services", "SystemTime",
+                                      &systemTimeService);
 
-  ns::wayland::hyprland::Hyprland hyprland{
+#ifdef ENABLE_HYPRLAND_SUPPORT
+  auto hyprlandSingleton = new ns::wayland::hyprland::Hyprland(
       {.shellGlobal                 = &shellGlobalSingleton,
        .keyboardLayoutXMLSerializer = &keyboardLayoutXMLSerializer,
        .gamemodeService             = &gamemodeService},
-      &app
-  };
+      &app);
+
+  engine.setExternalSingletonInstance("ns.plugins.Wayland.Hyprland", "Hyprland",
+                                      hyprlandSingleton);
+#endif
 
   auto statusWatcher = new ns::systemtray::StatusNotifierWatcher();
   auto statusHost    = new ns::systemtray::StatusNotifierHost();
   statusWatcher->setStatusNotifierHost(statusHost);
-
-  engine.setExternalSingletonInstance("ns.plugins.Core", "ShellGlobal",
-                                      &shellGlobalSingleton);
-
-  engine.setExternalSingletonInstance("ns.plugins.Wayland.Hyprland", "Hyprland",
-                                      &hyprland);
-
-  engine.setExternalSingletonInstance("ns.plugins.Utils", "SystemInfo",
-                                      &systemInfoSingleton);
-
-  engine.setExternalSingletonInstance("ns.plugins.Services", "Gamemode",
-                                      &gamemodeService);
-
-  engine.setExternalSingletonInstance("ns.plugins.Services", "SystemTime",
-                                      &systemTimeService);
 
   engine.loadFromModule("ns", "Main");
 

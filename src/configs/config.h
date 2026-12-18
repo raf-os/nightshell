@@ -1,27 +1,21 @@
 #pragma once
 
-#include <qcontainerfwd.h>
-#include <qfilesystemwatcher.h>
-#include <qhash.h>
-#include <qjsonobject.h>
-#include <qloggingcategory.h>
-#include <qobject.h>
-#include <qqmlintegration.h>
-#include <qtimer.h>
-#include <qtmetamacros.h>
+#include <QFileSystemWatcher>
+#include <QJSEngine>
+#include <QJsonObject>
+#include <QObject>
+#include <QQmlEngine>
+#include <QTimer>
+#include <QtQmlIntegration>
 
 #include "generated/gen_includes.h" // IWYU pragma: keep
-#include "helpermacros.h"
+#include "ns_configs_export.h"
 
 namespace ns::configs {
-Q_DECLARE_LOGGING_CATEGORY(logNSConfigs)
-
-class Config : public QObject {
+class NS_CONFIGS_EXPORT Config : public QObject {
   Q_OBJECT
   QML_ELEMENT
   QML_SINGLETON
-
-  AUTO_MEYERS_SINGLETON_QML_DECL(Config)
 
 #define X(Type, Name)                                                          \
   Q_PROPERTY(ns::configs::Type *Name READ Name CONSTANT)                       \
@@ -34,6 +28,11 @@ private:                                                                       \
 #undef X
 
 public:
+  explicit Config(QObject *parent = nullptr);
+
+  static Config *instance();
+  static Config *create(QQmlEngine *engine, QJSEngine * /*unused*/);
+
   Q_INVOKABLE void saveConfigs();
 
 signals:
@@ -44,8 +43,6 @@ private slots:
   void onConfigFileChanged(const QString & /*unused*/ = QString());
 
 private:
-  explicit Config(QObject *parent = nullptr);
-
   QHash<QString, QObject *> m_propertyTable;
   QFileSystemWatcher        m_fileWatcher;
   QTimer                    m_saveCooldown;
