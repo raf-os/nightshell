@@ -1,0 +1,28 @@
+{
+	"modules": {
+		"EnabledModules": {
+			"background": true,
+			"notifications": true,
+			"gamemode": true,
+			"weather": true,
+			"mpris": true
+		},
+		"Weather": {
+			"latitude": 0.0,
+			"longitude": 0.0
+		},
+		"Mpris": {
+			"position": "BottomLeft"
+		}
+	},
+	"appearance": {
+		"scaling": 1,
+		"FontFamily": {
+			"sans": "Oxanium",
+			"mono": "RobotoMono Nerd Font Propo"
+		}
+	},
+	"bar": {
+		"height": 32
+	}
+}

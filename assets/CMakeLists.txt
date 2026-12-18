@@ -1,0 +1,4 @@
+install(
+  DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/icons"
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/nightshell"
+)

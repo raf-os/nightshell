@@ -1,0 +1,19 @@
+.qmlls.ini
+
+# cmake
+build/
+install/
+.cache/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+
+# python related
+# pyproject.toml
+uv.lock
+.python-version
+.venv/
+__pycache__
