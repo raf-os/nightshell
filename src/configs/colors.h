@@ -1,60 +1,74 @@
 #pragma once
 
-#include <qcolor.h>
-#include <qjsengine.h>
-#include <qobject.h>
-#include <qproperty.h>
-#include <qqmlengine.h>
-#include <qqmlintegration.h>
-#include <qtmetamacros.h>
+#include <string_view>
 
-#include "helpermacros.h"
+#include <QByteArray>
+#include <QObject>
+#include <QProperty>
+#include <QtGui/QColor>
 
 namespace ns::configs {
-class ColorThemeMetadata : public QObject {
-  Q_OBJECT
+struct ColorThemeMetadata {
+  Q_GADGET
 
-  AUTO_BINDABLE_DEFAULT(ColorThemeMetadata, QString, name, "Default")
-  AUTO_BINDABLE_DEFAULT(ColorThemeMetadata, QString, author, "Anonymous")
-  AUTO_BINDABLE_DEFAULT(ColorThemeMetadata, QString, version, "1.0")
+  Q_PROPERTY(QString name MEMBER name CONSTANT)
 
 public:
-  explicit ColorThemeMetadata(QObject *parent = nullptr) : QObject(parent) {}
+  QString name{"Default"};
+  QString version{"1.0"};
 };
 
-class ColorData : public QObject {
+class ColorsConfig : public QObject {
   Q_OBJECT
 
-#define C(Name, Value) AUTO_BINDABLE_DEFAULT(ColorData, QColor, Name, Value)
-#include "colors.def"
-#undef C
+  Q_PROPERTY(ns::configs::ColorThemeMetadata metadata READ metadata NOTIFY
+                 metadataChanged)
+
+#define DEF_COLOR(Name)                                                        \
+  Q_PROPERTY(                                                                  \
+      QColor Name READ default WRITE default NOTIFY Name##Changed BINDABLE     \
+                                                    bindable_##Name)           \
+public:                                                                        \
+  [[nodiscard]] QBindable<QColor> bindable_##Name() { return &b_##Name; }      \
+  [[nodiscard]] QColor            Name() const { return b_##Name.value(); }    \
+  Q_SIGNAL void                   Name##Changed();                             \
+                                                                               \
+private:                                                                       \
+  Q_OBJECT_BINDABLE_PROPERTY(ColorsConfig, QColor, b_##Name,                   \
+                             &ColorsConfig::Name##Changed)
+
+  DEF_COLOR(neutral)
+  DEF_COLOR(neutralContent)
+
+  DEF_COLOR(primary)
+  DEF_COLOR(primaryMuted)
+  DEF_COLOR(primaryContent)
+
+  DEF_COLOR(secondary)
+  DEF_COLOR(secondaryContent)
+
+  DEF_COLOR(accent)
+  DEF_COLOR(accentContent)
+
+#undef DEF_COLOR
 
 public:
-  explicit ColorData(QObject *parent = nullptr) : QObject(parent) {}
-};
+  explicit ColorsConfig(QObject *parent = nullptr);
 
-class Colors : public QObject {
-  Q_OBJECT
-  AUTO_MEYERS_SINGLETON_DECL(Colors)
+  [[nodiscard]] ColorThemeMetadata metadata() const;
 
-  Q_PROPERTY(ns::configs::ColorThemeMetadata *metadata READ metadata CONSTANT)
-  Q_PROPERTY(ns::configs::ColorData *current READ current NOTIFY currentChanged)
-
-public:
-  [[nodiscard]] ColorThemeMetadata *metadata();
-  [[nodiscard]] ColorData          *current();
+  void parse();
+  void parseFromData(std::string_view data);
+  void parseFromFile(std::string_view file);
 
 signals:
-  void currentChanged();
+  void metadataChanged();
+  void loaded();
 
 private:
-  explicit Colors(QObject *parent = nullptr);
+  ColorThemeMetadata m_metadata;
 
-  ColorThemeMetadata m_metadata{this};
-  ColorData          m_theme{this};
-  ColorData         *m_themePreview = nullptr;
-
-  Q_OBJECT_BINDABLE_PROPERTY(
-      Colors, bool, b_isPreviewing, &Colors::currentChanged)
+  void parseDefault();
+  void parseFromResult(void *result);
 };
 } // namespace ns::configs

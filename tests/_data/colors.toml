@@ -1,0 +1,14 @@
+[metadata]
+name = "Test"
+version = "0.1"
+
+[colors]
+neutral = "#000000"
+neutralContent = "#eedee0"
+primary = "#f7223c"
+primaryMuted = "#781b2f"
+primaryContent = "#1c1724"
+secondary = "#1ee8e4"
+secondaryContent = "#022a29"
+accent = "#fdcf22"
+accentContent = "#111605"

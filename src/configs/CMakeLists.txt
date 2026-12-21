@@ -4,7 +4,7 @@ qt6_add_library(nightshell_configs SHARED)
 
 add_subdirectory(generated)
 
-target_sources(nightshell_configs PRIVATE colors.cpp colorsqml.cpp config.cpp)
+target_sources(nightshell_configs PRIVATE colors.cpp config.cpp)
 
 set_target_properties(
   nightshell_configs
@@ -47,6 +47,7 @@ qt6_add_qml_module(
   URI "ns.plugins.Configs"
   VERSION 0.1
   QML_FILES Styles.qml Fonts.qml
+  SOURCES qmlcolors.h
   RESOURCES "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
   DEPENDENCIES TARGET nightshell_configs_generated
   IMPORTS TARGET nightshell_configs_generated
@@ -64,6 +65,7 @@ target_link_libraries(
     Qt6::Qml
     Qt6::Gui
     Qt6::Quick
+    tomlplusplus::tomlplusplus
     nightshell_includes
     nightshell_configs_generatedplugin
   PUBLIC nightshell_configs_generated ns_utils

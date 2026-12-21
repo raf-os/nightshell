@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<node
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="ns"
+  xsi:schemaLocation="ns schema.xsd"
+  name="ModulesConfig"
+>
+  <node name="EnabledModules">
+    <property type="bool" name="background">
+      <default>true</default>
+    </property>
+    <property type="bool" name="notifications">
+      <default>true</default>
+    </property>
+    <property type="bool" name="gamemode">
+      <default>true</default>
+    </property>
+    <property type="bool" name="weather">
+      <default>true</default>
+    </property>
+    <property type="bool" name="mpris">
+      <default>true</default>
+    </property>
+  </node>
+
+  <node name="Weather">
+    <property type="real" name="latitude" />
+    <property type="real" name="longitude" />
+  </node>
+
+  <node name="Mpris">
+    <property type="string" name="position">
+      <default>BottomLeft</default>
+    </property>
+  </node>
+</node>

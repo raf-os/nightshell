@@ -61,6 +61,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(rapidfuzz)
 
+FetchContent_Declare(
+  tomlplusplus
+  GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
+  GIT_TAG v3.5.1
+)
+FetchContent_MakeAvailable(tomlplusplus)
+
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
 add_subdirectory(assets)

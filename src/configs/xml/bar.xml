@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<node
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="ns"
+  xsi:schemaLocation="ns schema.xsd"
+  name="BarConfig"
+>
+  <property name="height" type="int">
+    <default>32</default>
+  </property>
+</node>

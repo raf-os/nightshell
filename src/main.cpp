@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #include "buildinfo.h"
+#include "colors.h"
 #include "compositor_support.h"
 #include "crash_handler.h"
 #include "dbusimage.h"
@@ -144,6 +145,11 @@ int main(int argc, char *argv[]) {
   ns::utils::SystemTime systemTimeService{&app};
   engine.setExternalSingletonInstance("ns.plugins.Services", "SystemTime",
                                       &systemTimeService);
+
+  auto colorsService = new ns::configs::ColorsConfig;
+  colorsService->parse();
+  engine.setExternalSingletonInstance("ns.plugins.Configs", "Colors",
+                                      colorsService);
 
 #ifdef ENABLE_HYPRLAND_SUPPORT
   auto hyprlandSingleton = new ns::wayland::hyprland::Hyprland(
