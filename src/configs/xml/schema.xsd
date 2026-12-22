@@ -8,9 +8,9 @@
 
   <xs:element name="property">
     <xs:complexType>
-      <xs:sequence>
-        <xs:element name="default" type="xs:string" minOccurs="0" maxOccurs="1" />
-      </xs:sequence>
+      <xs:all>
+        <xs:element name="default" type="xs:string" minOccurs="0" />
+      </xs:all>
 
       <xs:attribute name="type" use="required">
         <xs:simpleType>

@@ -8,7 +8,8 @@
 #include <QTimer>
 #include <QtQmlIntegration>
 
-#include "generated/gen_includes.h" // IWYU pragma: keep
+#include "generated/config_defs_include.h"
+#include "generated/gen_config_model.h" // IWYU pragma: keep
 #include "ns_configs_export.h"
 
 namespace ns::configs {
@@ -17,21 +18,13 @@ class NS_CONFIGS_EXPORT Config : public QObject {
   QML_ELEMENT
   QML_SINGLETON
 
-#define X(Type, Name)                                                          \
-  Q_PROPERTY(ns::configs::Type *Name READ Name CONSTANT)                       \
-public:                                                                        \
-  [[nodiscard]] Type *Name();                                                  \
-                                                                               \
-private:                                                                       \
-  Type m_##Name{#Type, nullptr, this};
-#include "generated/gen_types.def"
-#undef X
-
 public:
   explicit Config(QObject *parent = nullptr);
 
   static Config *instance();
   static Config *create(QQmlEngine *engine, QJSEngine * /*unused*/);
+
+  NS_GENERATED_CONFIG_MACRO
 
   Q_INVOKABLE void saveConfigs();
 

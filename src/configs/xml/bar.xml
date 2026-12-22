@@ -3,7 +3,7 @@
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns="ns"
   xsi:schemaLocation="ns schema.xsd"
-  name="BarConfig"
+  name="Bar"
 >
   <property name="height" type="int">
     <default>32</default>

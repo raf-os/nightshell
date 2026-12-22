@@ -26,10 +26,6 @@ Config::Config(QObject *parent) : QObject(parent) {
   }
   INSTANCE = this;
 
-#define X(Type, Name) m_propertyTable.insert(#Name, &m_##Name);
-#include "generated/gen_types.def"
-#undef X
-
   m_saveCooldown.setSingleShot(true);
   m_saveCooldown.setInterval(2000);
 
@@ -55,12 +51,6 @@ Config *Config::create(QQmlEngine *engine, QJSEngine * /*unused*/) {
   if (engine) engine->setObjectOwnership(inst, QQmlEngine::CppOwnership);
   return inst;
 }
-
-#define X(Type, Name)                                                          \
-  Type *Config::Name() { return &m_##Name; }
-
-#include "generated/gen_types.def"
-#undef X
 
 void Config::saveConfigs() {
   if (m_saveCooldown.isActive()) {
