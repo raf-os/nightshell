@@ -111,16 +111,16 @@ target_include_directories(
   PRIVATE ${CMAKE_CURRENT_BINARY_DIR}
 )
 
-set_source_files_properties(
-  Styles.qml
-  Fonts.qml
-  PROPERTIES QT_QML_SINGLETON_TYPE TRUE
-)
-
-set_source_files_properties(
-  "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
-  PROPERTIES QT_RESOURCE_ALIAS fonts/Oxanium.ttf
-)
+# set_source_files_properties(
+#   Styles.qml
+#   Fonts.qml
+#   PROPERTIES QT_QML_SINGLETON_TYPE TRUE
+# )
+#
+# set_source_files_properties(
+#   "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
+#   PROPERTIES QT_RESOURCE_ALIAS fonts/Oxanium.ttf
+# )
 
 qt_generate_export_macros(
   nightshell_configs
@@ -137,6 +137,8 @@ qt_declare_logging_category(
 )
 
 set(CONFIG_DECLARATIVE_HEADERS "")
+# required to be passed onto the declarative module
+set(CONFIG_GENERATED_BASEDIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 
 generate_configs(
   nightshell_configs
@@ -152,18 +154,18 @@ generate_configs(
     xml/bar.xml
     xml/modules.xml
   OUTPUT_DIR
-    ${CMAKE_CURRENT_BINARY_DIR}/include
+  ${CONFIG_GENERATED_BASEDIR}
   OUT_DECLARATIVE_HEADERS CONFIG_DECLARATIVE_HEADERS
 )
 
-qt6_add_qml_module(
-  nightshell_configs
-  URI "ns.plugins.Configs"
-  VERSION 0.1
-  QML_FILES Styles.qml Fonts.qml
-  SOURCES qmlcolors.h
-  RESOURCES "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
-)
+# qt6_add_qml_module(
+#   nightshell_configs
+#   URI "ns.plugins.Configs"
+#   VERSION 0.1
+#   QML_FILES Styles.qml Fonts.qml
+#   SOURCES qmlcolors.h
+#   RESOURCES "${CMAKE_SOURCE_DIR}/assets/fonts/Oxanium.ttf"
+# )
 
 # set_target_properties(
 #   nightshell_configs_generatedplugin
@@ -172,19 +174,14 @@ qt6_add_qml_module(
 
 target_link_libraries(
   nightshell_configs
-  PRIVATE
-    Qt6::Core
-    Qt6::Qml
-    Qt6::Gui
-    Qt6::Quick
-    tomlplusplus::tomlplusplus
-    nightshell_includes
-  PUBLIC ns_utils
+  PRIVATE Qt6::Core Qt6::Gui tomlplusplus::tomlplusplus
 )
+
+add_subdirectory(declarative)
 
 # install_qml_module(nightshell_configs)
 
-install(
-  FILES generated/config.json
-  DESTINATION "${CMAKE_INSTALL_DATADIR}/nightshell"
-)
+# install(
+#   FILES generated/config.json
+#   DESTINATION "${CMAKE_INSTALL_DATADIR}/nightshell"
+# )

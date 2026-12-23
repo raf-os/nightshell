@@ -9,4 +9,8 @@
     <property type="string" name="sans" />
     <property type="string" name="mono" />
   </node>
+
+  <property type="real" name="scaling">
+    <default>1</default>
+  </property>
 </node>

@@ -49,6 +49,8 @@ target_link_libraries(
     ns_utils
     ns_utilsplugin
     nightshell_configs
+    ns_configs_declarative
+    ns_configs_declarativeplugin
     nightshell_components
     ns_wayland
     ns_shell_root

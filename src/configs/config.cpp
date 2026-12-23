@@ -12,7 +12,7 @@
 #include <QtGui/QColor>
 
 #include "ns_configs_debug.h"
-#include "paths.h"
+// #include "paths.h"
 
 static constexpr const char *CONFIG_FILE_NAME = "/configs.json";
 
@@ -40,17 +40,17 @@ Config::Config(QObject *parent) : QObject(parent) {
 }
 
 Config *Config::instance() {
-  if (!INSTANCE) {
-    INSTANCE = new Config();
-  }
+  // if (!INSTANCE) {
+  //   INSTANCE = new Config();
+  // }
   return INSTANCE;
 }
 
-Config *Config::create(QQmlEngine *engine, QJSEngine * /*unused*/) {
-  auto inst = instance();
-  if (engine) engine->setObjectOwnership(inst, QQmlEngine::CppOwnership);
-  return inst;
-}
+// Config *Config::create(QQmlEngine *engine, QJSEngine * /*unused*/) {
+//   auto inst = instance();
+//   if (engine) engine->setObjectOwnership(inst, QQmlEngine::CppOwnership);
+//   return inst;
+// }
 
 void Config::saveConfigs() {
   if (m_saveCooldown.isActive()) {
@@ -60,9 +60,10 @@ void Config::saveConfigs() {
 }
 
 bool Config::saveToFile() {
-  auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
-                        CONFIG_FILE_NAME);
-  return this->saveToFile(path.canonicalFilePath());
+  return false;
+  // auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
+  //                       CONFIG_FILE_NAME);
+  // return this->saveToFile(path.canonicalFilePath());
 }
 
 bool Config::saveToFile(const QString &path) {
@@ -93,10 +94,11 @@ bool Config::saveToFile(const QString &path) {
 }
 
 bool Config::readFromFile() {
-  auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
-                        CONFIG_FILE_NAME);
-  if (!path.exists()) return false;
-  return this->readFromFile(path.canonicalFilePath());
+  return false;
+  // auto path = QFileInfo(utils::Paths::instance()->bindableConfig().value() +
+  //                       CONFIG_FILE_NAME);
+  // if (!path.exists()) return false;
+  // return this->readFromFile(path.canonicalFilePath());
 }
 
 bool Config::readFromFile(const QString &path) {
@@ -227,10 +229,11 @@ QJsonObject Config::serializeToJson(QObject *target) {
 }
 
 void Config::attachFileWatcher() {
-  auto path =
-      utils::Paths::instance()->bindableConfig().value() + CONFIG_FILE_NAME;
-
-  if (!m_fileWatcher.files().contains(path)) m_fileWatcher.addPath(path);
+  return;
+  // auto path =
+  //     utils::Paths::instance()->bindableConfig().value() + CONFIG_FILE_NAME;
+  //
+  // if (!m_fileWatcher.files().contains(path)) m_fileWatcher.addPath(path);
 }
 
 void Config::onConfigFileChanged(const QString & /*unused*/) {

@@ -16,6 +16,7 @@
 #include "buildinfo.h"
 #include "colors.h"
 #include "compositor_support.h"
+#include "config.h"
 #include "crash_handler.h"
 #include "dbusimage.h"
 #include "gamemode.h"
@@ -105,12 +106,16 @@ int main(int argc, char *argv[]) {
   engine.addImageProvider(QString(ns::dbusprovider::PROVIDER_PREFIX_STR),
                           new ns::dbusprovider::DBusPixmapProvider());
 
-  ns::wayland::CompositorData compositorData{
-      ns::wayland::CompositorSupport::Hyprland};
-
   ns::utils::Paths pathsSingleton{};
   engine.setExternalSingletonInstance("ns.plugins.Utils", "Paths",
                                       &pathsSingleton);
+
+  auto *configSingleton = new ns::configs::Config();
+  engine.setExternalSingletonInstance("ns.plugins.Configs", "Config",
+                                      configSingleton);
+
+  ns::wayland::CompositorData compositorData{
+      ns::wayland::CompositorSupport::Hyprland};
 
   ns::utils::SystemInfo systemInfoSingleton{};
   engine.setExternalSingletonInstance("ns.plugins.Utils", "SystemInfo",

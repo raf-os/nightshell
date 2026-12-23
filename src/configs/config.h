@@ -1,12 +1,11 @@
 #pragma once
 
 #include <QFileSystemWatcher>
-#include <QJSEngine>
+// #include <QJSEngine>
 #include <QJsonObject>
 #include <QObject>
-#include <QQmlEngine>
+// #include <QQmlEngine>
 #include <QTimer>
-#include <QtQmlIntegration>
 
 #include "generated/config_defs_include.h"
 #include "generated/gen_config_model.h" // IWYU pragma: keep
@@ -15,14 +14,12 @@
 namespace ns::configs {
 class NS_CONFIGS_EXPORT Config : public QObject {
   Q_OBJECT
-  QML_ELEMENT
-  QML_SINGLETON
 
 public:
   explicit Config(QObject *parent = nullptr);
 
   static Config *instance();
-  static Config *create(QQmlEngine *engine, QJSEngine * /*unused*/);
+  // static Config *create(QQmlEngine *engine, QJSEngine * /*unused*/);
 
   NS_GENERATED_CONFIG_MACRO
 

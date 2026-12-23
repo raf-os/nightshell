@@ -5,15 +5,12 @@
 from __future__ import annotations
 
 import argparse
-import os
-import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from abc import ABCMeta, abstractmethod
+from abc import ABCMeta
 from dataclasses import dataclass, field
 from enum import StrEnum
-from ntpath import exists
 from pathlib import Path
 from typing import override
 
@@ -124,7 +121,13 @@ class Property:
 
   @property
   def bindable_macro(self) -> str:
-    return f"Q_OBJECT_BINDABLE_PROPERTY({self.parent.name}, {self.type.name}, {self.bindable_variable}, &{self.parent.name}::{self.signal_method})"
+    if self.default is None:
+      return f"Q_OBJECT_BINDABLE_PROPERTY({self.parent.name}, {self.type.name}, {self.bindable_variable}, &{self.parent.name}::{self.signal_method})"
+    else:
+      return (
+        "Q_OBJECT_BINDABLE_PROPERTY_WITH_ARGS"
+        f"({self.parent.name}, {self.type.name}, {self.bindable_variable}, {self.default}, &{self.parent.name}::{self.signal_method})"
+      )
 
   @property
   def signal(self) -> str:
@@ -210,10 +213,14 @@ class Node:
       hdef += "\n\nsignals:\n"
       hdef += toIndentedBlock(signals, 1)
     hdef += "\n\nprivate:\n"
+    p: list[str] = []
     if len(private_members) > 0:
-      hdef += toIndentedBlock(private_members, 1)
+      p.append(toIndentedBlock(private_members, 1))
     if len(prop_bindable_macros) > 0:
-      hdef += toIndentedBlock(prop_bindable_macros, 1)
+      p.append(toIndentedBlock(prop_bindable_macros, 1))
+
+    if len(p) > 0:
+      hdef += "\n".join(p)
 
     hdef += "\n};"
 
@@ -303,12 +310,19 @@ class Document:
     return bstr
 
   def compile_include_defs(self) -> str:
+    qprops: list[str] = []
     getters: list[str] = []
     members: list[str] = []
     for node in self.nodes:
-      getters.append(f"[[nodiscard]] {node.name} *{toLowerCamelCase(node.name)}(); \\")
+      lname = toLowerCamelCase(node.name)
+      qprops.append(
+        f"Q_PROPERTY({'::'.join(self.namespace + [node.name])} *{lname} READ {lname} CONSTANT) "
+      )
+      getters.append(f"[[nodiscard]] {node.name} *{lname}(); \\")
       members.append(f"{node.private_member}")
-    dstr = f"#define NS_GENERATED_{self.name.upper()}_MACRO \\\npublic: \\\n"
+    dstr = f"#define NS_GENERATED_{self.name.upper()}_MACRO \\\n"
+    dstr += "\\\n".join(qprops) + "\\\n"
+    dstr += "public: \\\n"
     dstr += "\n".join(getters)
     dstr += "\nprivate: \\\n"
     dstr += " \\\n".join(members)
@@ -326,7 +340,9 @@ class Document:
       node.compile_declarative(comp_data)
 
     hstr += "\n" + self.wrapped_content_ns("\n\n".join(comp_data.header))
-    return CompiledDocument(header=hstr)
+
+    bstr = f'#include "qml_{self.prefix_str}.h"'
+    return CompiledDocument(header=hstr, body=bstr)
 
   def compile(self) -> CompiledDocument:
     comp_data = CompiledNode()
@@ -423,6 +439,14 @@ def main() -> int:
 
     prop = Property(name=name, type=proptype, parent=parent)
     parent.document.check_import(prop)  # as in, Document.check_import
+
+    defaultvalue = node.find("{ns}default")
+    if defaultvalue is not None:
+      if type(proptype) is StringType:
+        prop.default = '"' + str(defaultvalue.text).strip('"') + '"'
+      else:
+        prop.default = defaultvalue.text
+
     return prop
 
   def parse_node(node: ET.Element, doc: Document, parent: Node | None = None) -> Node:
@@ -509,9 +533,9 @@ def main() -> int:
 
   if args.declarative:
     decl = mainDocument.compile_declarative()
-    decl_path = output_resolved_path.joinpath(f"qml_{mainDocument.prefix_str}.h")
-    write_to_file(decl_path, decl.header)
-    out_pairs.append(f'"DECLARATIVE": "{decl_path.absolute()}"')
+    decl_path_h = output_resolved_path.joinpath(f"qml_{mainDocument.prefix_str}.h")
+    write_to_file(decl_path_h, decl.header)
+    out_pairs.append(f'"DECLARATIVE": "{decl_path_h.absolute()}"')
 
   print("{\n" + ",\n".join(out_pairs) + "\n}")
 
