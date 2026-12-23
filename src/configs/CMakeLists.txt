@@ -1,7 +1,7 @@
 find_package(Qt6 REQUIRED COMPONENTS Core Qml Gui Quick)
 
 function(generate_configs arg_TARGET)
-  set(options GENERATE_DECLARATIVE)
+  set(options GENERATE_DECLARATIVE GENERATE_JSON_SCHEMA)
   set(
     oneValueArgs
     OUTPUT_DIR
@@ -9,6 +9,7 @@ function(generate_configs arg_TARGET)
     CLASSNAME
     HEADER
     OUT_DECLARATIVE_HEADERS
+    OUT_JSON_PATH
   )
   set(multiValueArgs INPUT_FILES)
 
@@ -52,6 +53,10 @@ function(generate_configs arg_TARGET)
     list(APPEND CMD "--namespace" "${ARG_NAMESPACE}")
   endif()
 
+  if(ARG_GENERATE_JSON_SCHEMA)
+    list(APPEND CMD "--json")
+  endif()
+
   set(CMDARGS "")
   list(JOIN CMD " " CMDARGS)
 
@@ -90,6 +95,13 @@ function(generate_configs arg_TARGET)
     if(ARG_OUT_DECLARATIVE_HEADERS)
       string(JSON headers GET "${PROCESS_RESULT}" DECLARATIVE)
       set(${ARG_OUT_DECLARATIVE_HEADERS} ${headers} PARENT_SCOPE)
+    endif()
+  endif()
+
+  if(ARG_GENERATE_JSON_SCHEMA)
+    if(ARG_OUT_JSON_PATH)
+      string(JSON jsonpath GET "${PROCESS_RESULT}" JSON_OUTPUT)
+      set(${ARG_OUT_JSON_PATH} ${jsonpath} PARENT_SCOPE)
     endif()
   endif()
 endfunction()
@@ -137,12 +149,14 @@ qt_declare_logging_category(
 )
 
 set(CONFIG_DECLARATIVE_HEADERS "")
+set(CONFIG_GENERATED_DEFAULT_JSON_PATH "")
 # required to be passed onto the declarative module
 set(CONFIG_GENERATED_BASEDIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 
 generate_configs(
   nightshell_configs
   GENERATE_DECLARATIVE
+  GENERATE_JSON_SCHEMA
   CLASSNAME
     Config
   HEADER
@@ -156,6 +170,7 @@ generate_configs(
   OUTPUT_DIR
   ${CONFIG_GENERATED_BASEDIR}
   OUT_DECLARATIVE_HEADERS CONFIG_DECLARATIVE_HEADERS
+  OUT_JSON_PATH CONFIG_GENERATED_DEFAULT_JSON_PATH
 )
 
 # qt6_add_qml_module(
@@ -181,7 +196,7 @@ add_subdirectory(declarative)
 
 # install_qml_module(nightshell_configs)
 
-# install(
-#   FILES generated/config.json
-#   DESTINATION "${CMAKE_INSTALL_DATADIR}/nightshell"
-# )
+install(
+  FILES ${CONFIG_GENERATED_DEFAULT_JSON_PATH}
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/nightshell"
+)

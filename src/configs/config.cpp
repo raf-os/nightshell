@@ -9,6 +9,7 @@
 #include <QJsonValue>
 #include <QVariant>
 #include <QtCore>
+#include <QtEnvironmentVariables>
 #include <QtGui/QColor>
 
 #include "ns_configs_debug.h"

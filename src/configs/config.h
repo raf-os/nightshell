@@ -1,10 +1,8 @@
 #pragma once
 
 #include <QFileSystemWatcher>
-// #include <QJSEngine>
 #include <QJsonObject>
 #include <QObject>
-// #include <QQmlEngine>
 #include <QTimer>
 
 #include "generated/config_defs_include.h"

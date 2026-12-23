@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,7 +13,13 @@ from abc import ABCMeta
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import override
+from typing import cast, override
+
+type JsonValue = (
+  str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]
+)
+type JsonArray = list[JsonValue]
+type JsonObject = dict[str, JsonValue]
 
 
 def toLowerCamelCase(s: str) -> str:
@@ -49,12 +56,20 @@ def print_color(text: str, color: ConsoleColor) -> None:
 class BaseType(metaclass=ABCMeta):
   name: str
 
+  @property
+  def default_json(self) -> JsonValue: ...
+
   def imports(self) -> list[str]:
     return []
 
 
 class StringType(BaseType):
   name: str = "QString"
+
+  @property
+  @override
+  def default_json(self) -> str:
+    return ""
 
   @override
   def imports(self) -> list[str]:
@@ -64,6 +79,11 @@ class StringType(BaseType):
 class IntType(BaseType):
   name: str = "int"
 
+  @property
+  @override
+  def default_json(self) -> int:
+    return 0
+
 
 class RealType(BaseType):
   name: str = "qreal"
@@ -72,9 +92,19 @@ class RealType(BaseType):
   def imports(self) -> list[str]:
     return ["QtTypes"]
 
+  @property
+  @override
+  def default_json(self) -> float:
+    return 0.0
+
 
 class BoolType(BaseType):
   name: str = "bool"
+
+  @property
+  @override
+  def default_json(self) -> bool:
+    return False
 
 
 def get_type_from_str(type: str) -> BaseType:
@@ -102,6 +132,23 @@ class Property:
     self.name = name
     self.type = type
     self.parent = parent
+
+  @property
+  def default_as_json(self) -> JsonValue:
+    if self.default is None:
+      return self.type.default_json
+
+    match self.type:
+      case StringType():
+        return self.default.strip('"')
+      case BoolType():
+        return self.default == "true"
+      case IntType():
+        return int(self.default)
+      case RealType():
+        return float(self.default)
+      case _:
+        return None
 
   @property
   def bindable_variable(self) -> str:
@@ -365,6 +412,9 @@ def main() -> int:
     description="Generates header and source files from input xml schemas",
     add_help=True,
   )
+  parser.add_argument(
+    "-j", "--json", action="store_true", help="Generate default json schema"
+  )
   parser.add_argument("-c", "--classname", type=str, required=True)
   parser.add_argument(
     "--header", type=str, required=True, help="Header of the main config file"
@@ -527,17 +577,37 @@ def main() -> int:
 
   target_link_list.append(str(body_extension_path.absolute()))
 
-  out_pairs: list[str] = [
-    f'"GENERATED": [{",".join([f'"{link}"' for link in target_link_list])}]'
-  ]
+  ret_dict: JsonObject = {"GENERATED": cast(JsonArray, target_link_list)}
 
   if args.declarative:
     decl = mainDocument.compile_declarative()
     decl_path_h = output_resolved_path.joinpath(f"qml_{mainDocument.prefix_str}.h")
     write_to_file(decl_path_h, decl.header)
-    out_pairs.append(f'"DECLARATIVE": "{decl_path_h.absolute()}"')
+    ret_dict["DECLARATIVE"] = str(decl_path_h.absolute())
 
-  print("{\n" + ",\n".join(out_pairs) + "\n}")
+  def node_parse_json(node: Node) -> JsonObject:
+    jobj: JsonObject = {}
+    for child in node.children:
+      child_obj = node_parse_json(child)
+      jobj[child.name] = child_obj
+    for prop in node.properties:
+      jobj[prop.name] = prop.default_as_json
+    return jobj
+
+  if args.json:
+    jdict: JsonObject = {}
+    for child in mainDocument.nodes:
+      child_obj = node_parse_json(child)
+      jdict[child.name] = child_obj
+    ret_json_path = output_resolved_path.joinpath(
+      f"{toLowerCamelCase(mainDocument.name)}.json"
+    )
+    with open(ret_json_path, "w") as f:
+      json.dump(jdict, f, indent="\t", sort_keys=True)
+
+    ret_dict["JSON_OUTPUT"] = str(ret_json_path.absolute())
+
+  print(json.dumps(ret_dict))
 
   return 0
 
