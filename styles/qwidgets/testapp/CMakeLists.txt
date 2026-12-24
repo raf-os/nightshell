@@ -11,5 +11,5 @@ set_target_properties(
 
 target_link_libraries(
   ns_styles_qwidgets_testapp
-  PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets
+  PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets nightshell_widgets_style_plugin
 )

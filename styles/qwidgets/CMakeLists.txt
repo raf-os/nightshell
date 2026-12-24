@@ -13,6 +13,7 @@ target_include_directories(
 target_link_libraries(
   nightshell_widgets_style_plugin
   PRIVATE Qt6::Core Qt6::Widgets
+  PUBLIC nightshell_configs
 )
 
 add_subdirectory(testapp)
