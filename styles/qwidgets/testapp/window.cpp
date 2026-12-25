@@ -224,6 +224,10 @@ QGroupBox *WindowContent::createInputGroupbox() {
   auto *spinBox = createWidget<QSpinBox>("spinBox", group);
   spinBox->setValue(69);
 
+  auto *combobox = createWidget<QComboBox>("comboBox", group);
+  combobox->addItem("Item 1");
+  combobox->addItem("Item 2");
+
   auto *slider = createWidget<QSlider>("slider", group);
   slider->setOrientation(Qt::Horizontal);
   slider->setValue(69);
@@ -240,9 +244,10 @@ QGroupBox *WindowContent::createInputGroupbox() {
   mainLayout->addWidget(lineEdit, 0, 0);
   mainLayout->addWidget(revealButton, 0, 1);
   mainLayout->addWidget(spinBox, 1, 0, 1, 2);
-  mainLayout->addWidget(slider, 2, 0);
-  mainLayout->addWidget(scrollBar, 3, 0);
-  mainLayout->addWidget(dial, 2, 1, 2, 1);
+  mainLayout->addWidget(combobox, 2, 0, 1, 2);
+  mainLayout->addWidget(slider, 3, 0);
+  mainLayout->addWidget(scrollBar, 4, 0);
+  mainLayout->addWidget(dial, 3, 1, 2, 1);
   mainLayout->setRowStretch(5, 1);
 
   return group;
